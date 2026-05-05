@@ -17,7 +17,6 @@ body {
     align-items: center;
 }
 
-/* ⭐ NEW: Top-left name */
 #userName {
     position: fixed;
     top: 15px;
@@ -25,7 +24,6 @@ body {
     font-weight: 600;
     color: #8e24aa;
     font-size: 14px;
-    z-index: 10;
 }
 
 .container {
@@ -34,7 +32,7 @@ body {
     padding: 25px;
     border-radius: 20px;
     width: 90%;
-    max-width: 700px;
+    max-width: 900px;
     box-shadow: 0 10px 25px rgba(0,0,0,0.15);
 }
 
@@ -59,21 +57,11 @@ button {
 
 button:hover { background: #6a1b9a; }
 
-.subject-row {
-    display: flex;
-    gap: 5px;
-    margin-bottom: 5px;
-}
-
 .category-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-top: 10px;
-}
-
-.category-header label {
-    font-weight: 600;
 }
 
 .category-item {
@@ -85,7 +73,6 @@ button:hover { background: #6a1b9a; }
 .category-item span {
     min-width: 90px;
     font-size: 14px;
-    color: #555;
 }
 
 table {
@@ -107,7 +94,6 @@ th, td {
 
 <body>
 
-<!-- ⭐ NEW: Your Name -->
 <div id="userName">Mary Diane B. Pacardo BSIT 3A</div>
 
 <div class="container">
@@ -128,8 +114,6 @@ th, td {
 
 <label>Average:</label>
 <input type="text" id="average" readonly>
-
-<button onclick="addStudent()">Add Student</button>
 
 <hr>
 
@@ -168,10 +152,17 @@ th, td {
 </div>
 <input type="number" id="exam" oninput="updateAverage()">
 
+<button onclick="addStudent()" style="width:100%; margin-top:15px;">Add Student</button>
+
 <table>
 <thead>
 <tr>
 <th>Name</th>
+<th>Quiz</th>
+<th>Lab</th>
+<th>Assignment</th>
+<th>Attendance</th>
+<th>Exam</th>
 <th>Average</th>
 <th>Status</th>
 </tr>
@@ -183,10 +174,8 @@ th, td {
 
 <script>
 
-// ADD CATEGORY FIELD WITH LABELS
 function addCategoryField(containerId, labelName){
     const container=document.getElementById(containerId);
-
     const count = container.children.length + 1;
 
     const row=document.createElement('div');
@@ -198,7 +187,6 @@ function addCategoryField(containerId, labelName){
     const input=document.createElement('input');
     input.type='number';
     input.className='cat-grade';
-    input.placeholder='Enter grade';
     input.oninput=updateAverage;
 
     const btn=document.createElement('button');
@@ -215,17 +203,13 @@ function addCategoryField(containerId, labelName){
     container.appendChild(row);
 }
 
-// REINDEX
 function reindex(containerId, labelName){
-    const container=document.getElementById(containerId);
-    const rows=container.children;
-
+    const rows=document.getElementById(containerId).children;
     for(let i=0;i<rows.length;i++){
         rows[i].querySelector('span').textContent = `${labelName} ${i+1}:`;
     }
 }
 
-// GET AVG
 function getAvg(id){
     const inputs=document.querySelectorAll(`#${id} .cat-grade`);
     if(inputs.length===0) return 0;
@@ -236,7 +220,6 @@ function getAvg(id){
     return total/inputs.length;
 }
 
-// UPDATE AVERAGE
 function updateAverage(){
     const quiz=getAvg('quizContainer');
     const lab=getAvg('labContainer');
@@ -258,11 +241,17 @@ function updateAverage(){
     document.getElementById('average').dataset.status=status;
 }
 
-// ADD STUDENT
 function addStudent(){
     const name=document.getElementById('studentName').value;
     const avg=document.getElementById('average').value;
     const status=document.getElementById('average').dataset.status;
+
+    // ✅ ADDED VALUES
+    const quiz = getAvg('quizContainer').toFixed(2);
+    const lab = getAvg('labContainer').toFixed(2);
+    const assign = getAvg('assignContainer').toFixed(2);
+    const attendance = document.getElementById('attendance').value || 0;
+    const exam = document.getElementById('exam').value || 0;
 
     if(!name || !avg){
         alert("Please complete inputs first!");
@@ -272,6 +261,11 @@ function addStudent(){
     const row=document.createElement('tr');
     row.innerHTML=`
         <td>${name}</td>
+        <td>${quiz}</td>
+        <td>${lab}</td>
+        <td>${assign}</td>
+        <td>${attendance}</td>
+        <td>${exam}</td>
         <td>${avg}</td>
         <td class="${status.includes('Passed')?'passed':'failed'}">${status}</td>
     `;
@@ -281,7 +275,6 @@ function addStudent(){
     clearInputs();
 }
 
-// CLEAR
 function clearInputs(){
     document.getElementById('studentName').value='';
     document.getElementById('attendance').value='';
