@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Students Average Record</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(135deg, #f3eaff, #e8d6ff);
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* ⭐ NEW: Top-left name */
+#userName {
+    position: fixed;
+    top: 15px;
+    left: 20px;
+    font-weight: 600;
+    color: #8e24aa;
+    font-size: 14px;
+    z-index: 10;
+}
+
+.container {
+    background: #ffffffdd;
+    margin-top: 40px;
+    padding: 25px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 700px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+}
+
+h1 { text-align: center; }
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0 10px;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #8e24aa;
+    color: white;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+button:hover { background: #6a1b9a; }
+
+.subject-row {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 10px;
+}
+
+.category-header label {
+    font-weight: 600;
+}
+
+.category-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.category-item span {
+    min-width: 90px;
+    font-size: 14px;
+    color: #555;
+}
+
+table {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+.passed { color: green; font-weight: bold; }
+.failed { color: red; font-weight: bold; }
+</style>
+</head>
+
+<body>
+
+<!-- ⭐ NEW: Your Name -->
+<div id="userName">Mary Diane B. Pacardo BSIT 3A</div>
+
+<div class="container">
+
+<h1>Students Average Record</h1>
+
+<label>Course:</label>
+<input type="text" id="course">
+
+<label>Year/Section:</label>
+<input type="text" id="section">
+
+<hr>
+
+<h3>Students</h3>
+<label>Name:</label>
+<input type="text" id="studentName">
+
+<label>Average:</label>
+<input type="text" id="average" readonly>
+
+<button onclick="addStudent()">Add Student</button>
+
+<hr>
+
+<h3>Grading Breakdown</h3>
+
+<!-- QUIZ -->
+<div class="category-header">
+    <label>Quizzes (20%)</label>
+    <button onclick="addCategoryField('quizContainer','Quiz')">+ Add</button>
+</div>
+<div id="quizContainer"></div>
+
+<!-- LAB -->
+<div class="category-header">
+    <label>Laboratory (20%)</label>
+    <button onclick="addCategoryField('labContainer','Lab')">+ Add</button>
+</div>
+<div id="labContainer"></div>
+
+<!-- ASSIGN -->
+<div class="category-header">
+    <label>Assignments (20%)</label>
+    <button onclick="addCategoryField('assignContainer','Assignment')">+ Add</button>
+</div>
+<div id="assignContainer"></div>
+
+<!-- ATTENDANCE -->
+<div class="category-header">
+    <label>Attendance (10%)</label>
+</div>
+<input type="number" id="attendance" oninput="updateAverage()">
+
+<!-- EXAM -->
+<div class="category-header">
+    <label>Exam (30%)</label>
+</div>
+<input type="number" id="exam" oninput="updateAverage()">
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Average</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+
+</div>
+
+<script>
+
+// ADD CATEGORY FIELD WITH LABELS
+function addCategoryField(containerId, labelName){
+    const container=document.getElementById(containerId);
+
+    const count = container.children.length + 1;
+
+    const row=document.createElement('div');
+    row.className='category-item';
+
+    const label=document.createElement('span');
+    label.textContent = `${labelName} ${count}:`;
+
+    const input=document.createElement('input');
+    input.type='number';
+    input.className='cat-grade';
+    input.placeholder='Enter grade';
+    input.oninput=updateAverage;
+
+    const btn=document.createElement('button');
+    btn.textContent='X';
+    btn.onclick=()=>{
+        row.remove();
+        reindex(containerId, labelName);
+        updateAverage();
+    };
+
+    row.appendChild(label);
+    row.appendChild(input);
+    row.appendChild(btn);
+    container.appendChild(row);
+}
+
+// REINDEX
+function reindex(containerId, labelName){
+    const container=document.getElementById(containerId);
+    const rows=container.children;
+
+    for(let i=0;i<rows.length;i++){
+        rows[i].querySelector('span').textContent = `${labelName} ${i+1}:`;
+    }
+}
+
+// GET AVG
+function getAvg(id){
+    const inputs=document.querySelectorAll(`#${id} .cat-grade`);
+    if(inputs.length===0) return 0;
+
+    let total=0;
+    inputs.forEach(i=>total+=parseFloat(i.value)||0);
+
+    return total/inputs.length;
+}
+
+// UPDATE AVERAGE
+function updateAverage(){
+    const quiz=getAvg('quizContainer');
+    const lab=getAvg('labContainer');
+    const assign=getAvg('assignContainer');
+    const attendance=parseFloat(document.getElementById('attendance').value)||0;
+    const exam=parseFloat(document.getElementById('exam').value)||0;
+
+    let avg = quiz*0.2 + lab*0.2 + assign*0.2 + attendance*0.1 + exam*0.3;
+    avg = avg.toFixed(2);
+
+    let status="Passed";
+    if(exam < 50 && exam !== 0){
+        status="Failed (Exam)";
+    } else if(avg < 75){
+        status="Failed";
+    }
+
+    document.getElementById('average').value=avg;
+    document.getElementById('average').dataset.status=status;
+}
+
+// ADD STUDENT
+function addStudent(){
+    const name=document.getElementById('studentName').value;
+    const avg=document.getElementById('average').value;
+    const status=document.getElementById('average').dataset.status;
+
+    if(!name || !avg){
+        alert("Please complete inputs first!");
+        return;
+    }
+
+    const row=document.createElement('tr');
+    row.innerHTML=`
+        <td>${name}</td>
+        <td>${avg}</td>
+        <td class="${status.includes('Passed')?'passed':'failed'}">${status}</td>
+    `;
+
+    document.getElementById('tableBody').appendChild(row);
+
+    clearInputs();
+}
+
+// CLEAR
+function clearInputs(){
+    document.getElementById('studentName').value='';
+    document.getElementById('attendance').value='';
+    document.getElementById('exam').value='';
+    document.getElementById('average').value='';
+
+    ['quizContainer','labContainer','assignContainer'].forEach(id=>{
+        document.getElementById(id).innerHTML='';
+    });
+}
+
+</script>
+
+</body>
+</html>
